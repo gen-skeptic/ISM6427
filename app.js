@@ -6,21 +6,37 @@ const DEFAULT = {
 
 // WMO weather codes -> [description, icon]
 const CODES = {
-  0: ["Clear sky", "☀️"], 1: ["Mainly clear", "🌤️"], 2: ["Partly cloudy", "⛅"], 3: ["Overcast", "☁️"],
-  45: ["Fog", "🌫️"], 48: ["Rime fog", "🌫️"],
-  51: ["Light drizzle", "🌦️"], 53: ["Drizzle", "🌦️"], 55: ["Heavy drizzle", "🌧️"],
-  56: ["Freezing drizzle", "🌧️"], 57: ["Freezing drizzle", "🌧️"],
-  61: ["Light rain", "🌦️"], 63: ["Rain", "🌧️"], 65: ["Heavy rain", "🌧️"],
-  66: ["Freezing rain", "🌧️"], 67: ["Freezing rain", "🌧️"],
-  71: ["Light snow", "🌨️"], 73: ["Snow", "🌨️"], 75: ["Heavy snow", "❄️"], 77: ["Snow grains", "❄️"],
-  80: ["Rain showers", "🌦️"], 81: ["Rain showers", "🌧️"], 82: ["Violent showers", "⛈️"],
-  85: ["Snow showers", "🌨️"], 86: ["Snow showers", "🌨️"],
-  95: ["Thunderstorm", "⛈️"], 96: ["Thunderstorm, hail", "⛈️"], 99: ["Thunderstorm, hail", "⛈️"],
+  0: ["Clear sky", "sun"], 1: ["Mainly clear", "sun"], 2: ["Partly cloudy", "partly"], 3: ["Overcast", "cloud"],
+  45: ["Fog", "fog"], 48: ["Rime fog", "fog"],
+  51: ["Light drizzle", "drizzle"], 53: ["Drizzle", "drizzle"], 55: ["Heavy drizzle", "rain"],
+  56: ["Freezing drizzle", "rain"], 57: ["Freezing drizzle", "rain"],
+  61: ["Light rain", "drizzle"], 63: ["Rain", "rain"], 65: ["Heavy rain", "rain"],
+  66: ["Freezing rain", "rain"], 67: ["Freezing rain", "rain"],
+  71: ["Light snow", "snow"], 73: ["Snow", "snow"], 75: ["Heavy snow", "snow"], 77: ["Snow grains", "snow"],
+  80: ["Rain showers", "drizzle"], 81: ["Rain showers", "rain"], 82: ["Violent showers", "storm"],
+  85: ["Snow showers", "snow"], 86: ["Snow showers", "snow"],
+  95: ["Thunderstorm", "storm"], 96: ["Thunderstorm, hail", "storm"], 99: ["Thunderstorm, hail", "storm"],
 };
-const NIGHT_ICONS = { 0: "🌙", 1: "🌙", 2: "☁️" };
+const NIGHT_ICONS = { 0: "moon", 1: "moon", 2: "cloud" };
+
+// Line icons on a 24px grid, drawn with the text color
+const CLOUD = '<path d="M7 15.5a3.8 3.8 0 0 1 .3-7.6 5.2 5.2 0 0 1 10 1.4 3.2 3.2 0 0 1-.3 6.2z"/>';
+const ICONS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  partly: '<path d="M8 3v1.5M3.5 4.8l1 1M2 9.5h1.5M12.5 4.8l-1 1M4.9 11.4a3.4 3.4 0 1 1 6-3.2"/><path d="M9 19.5a3.3 3.3 0 0 1 .2-6.6 4.6 4.6 0 0 1 8.9 1.2 2.8 2.8 0 0 1-.2 5.4z"/>',
+  cloud: '<path d="M7 18a4.2 4.2 0 0 1 .3-8.4 5.7 5.7 0 0 1 11 1.5A3.5 3.5 0 0 1 18 18z"/>',
+  fog: CLOUD + '<path d="M5 18.5h14M8 21.5h8"/>',
+  drizzle: CLOUD + '<path d="M9 18.5l-.6 1.8M14.5 18.5l-.6 1.8"/>',
+  rain: CLOUD + '<path d="M8 18l-1.2 3.5M12.5 18l-1.2 3.5M17 18l-1.2 3.5"/>',
+  snow: CLOUD + '<path d="M8 19v.01M12 18.5v.01M16 19v.01M10 21.5v.01M14 21.5v.01"/>',
+  storm: CLOUD + '<path d="M12.5 13l-2.5 4h3.5l-2 4.5"/>',
+  unknown: '<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.01"/>',
+};
+const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const code = (c, isDay = 1) => {
-  const [desc, icon] = CODES[c] || ["Unknown", "❔"];
-  return [desc, (!isDay && NIGHT_ICONS[c]) || icon];
+  const [desc, icon] = CODES[c] || ["Unknown", "unknown"];
+  return [desc, svg((!isDay && NIGHT_ICONS[c]) || icon)];
 };
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const $ = (id) => document.getElementById(id);
@@ -76,7 +92,7 @@ function render(d) {
   const c = d.current;
   const [desc, icon] = code(c.weather_code, c.is_day);
   $("desc").textContent = desc;
-  $("icon").textContent = icon;
+  $("icon").innerHTML = icon;
   $("temp").textContent = `${Math.round(c.temperature_2m)}°`;
   $("feels").textContent = `${Math.round(c.apparent_temperature)}°`;
   $("humidity").textContent = `${c.relative_humidity_2m}%`;
@@ -93,8 +109,8 @@ function render(d) {
   const soon = m.time.map((t, i) => [t, m.precipitation[i]])
     .filter(([t]) => t >= c.time.slice(0, 16)).slice(0, 8);
   const wet = soon.findIndex(([, p]) => p > 0);
-  $("nowcast").textContent = !soon.length ? "" : wet === -1 ? "☂ No rain expected in the next 2 hours"
-    : wet === 0 ? "☂ Rain now" : `☂ Rain likely in ~${wet * 15} min`;
+  $("nowcast").textContent = !soon.length ? "" : wet === -1 ? "No rain expected in the next 2 hours"
+    : wet === 0 ? "Rain now" : `Rain likely in ~${wet * 15} min`;
 
   // Next 12 hours, starting at the current hour (times are in the location's timezone)
   const start = Math.max(0, d.hourly.time.findIndex((t) => t >= c.time.slice(0, 13)));
@@ -105,11 +121,12 @@ function render(d) {
     const h = Number(t.slice(11, 13));
     const label = i === 0 ? "Now" : `${h % 12 || 12}${h < 12 ? "am" : "pm"}`;
     const dir = d.hourly.wind_direction_10m[start + i];
+    const [sky, icon] = code(d.hourly.weather_code[start + i], d.hourly.is_day[start + i]);
     return `<div class="hour"><span class="muted">${label}</span>
-      <span class="i">${code(d.hourly.weather_code[start + i], d.hourly.is_day[start + i])[1]}</span>
+      <span class="i" role="img" aria-label="${sky}" title="${sky}">${icon}</span>
       <b>${Math.round(d.hourly.temperature_2m[start + i])}°</b>
       <span class="pop">${d.hourly.precipitation_probability[start + i] ?? 0}%</span>
-      <span class="hwind"><span class="arrow" style="transform: rotate(${dir}deg)">↓</span>
+      <span class="hwind"><span class="arrow" aria-hidden="true" style="transform: rotate(${dir}deg)">↓</span>
         ${Math.round(d.hourly.wind_speed_10m[start + i])} <small>${COMPASS[Math.round(dir / 45) % 8]}</small></span></div>`;
   }).join("");
 
@@ -133,9 +150,9 @@ function render(d) {
     const day = i === 0 ? "Today" : new Date(`${t}T12:00`).toLocaleDateString("en-US", { weekday: "short" });
     const [dDesc, dIcon] = code(d.daily.weather_code[i]);
     const dir = d.daily.wind_direction_10m_dominant[i];
-    return `<div class="day"><span>${day}</span><span class="i" title="${dDesc}">${dIcon}</span>
+    return `<div class="day"><span>${day}</span><span class="i" role="img" aria-label="${dDesc}" title="${dDesc}">${dIcon}</span>
       <span class="rain">${d.daily.precipitation_probability_max[i] ?? 0}%</span>
-      <span class="dwind"><span class="arrow" style="transform: rotate(${dir}deg)">↓</span>
+      <span class="dwind"><span class="arrow" aria-hidden="true" style="transform: rotate(${dir}deg)">↓</span>
         ${Math.round(d.daily.wind_speed_10m_max[i])} <small>${COMPASS[Math.round(dir / 45) % 8]}</small></span>
       <span class="range"><b>${Math.round(d.daily.temperature_2m_max[i])}°</b> <span>${Math.round(d.daily.temperature_2m_min[i])}°</span></span></div>`;
   }).join("");
@@ -168,10 +185,10 @@ async function loadAlerts({ lat, lon }, id) {
     const link = `https://forecast.weather.gov/MapClick.php?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
     box.innerHTML = features.map(({ properties: a }) => {
       const sev = /extreme|severe/i.test(a.severity) ? "severe" : /moderate/i.test(a.severity) ? "moderate" : "";
-      return `<a class="glass alert ${sev}" href="${link}" target="_blank" rel="noopener">
-        <b>⚠ ${esc(a.event)}</b>
+      return `<a class="panel alert ${sev}" href="${link}" target="_blank" rel="noopener">
+        <b>${esc(a.event)}</b>
         <span>${esc(a.headline || "")}</span>
-        <small>Tap for details on weather.gov ↗</small></a>`;
+        <small>Details on weather.gov ↗</small></a>`;
     }).join("");
     box.hidden = false;
   } catch {}
@@ -231,10 +248,27 @@ async function loadAir({ lat, lon }, id) {
 }
 
 // NOAA tide predictions from the nearest station (within ~50 km)
+// The full station list is about 2 MB and rarely changes, so only the fields used
+// here are kept (about 170 KB) and reused for 30 days.
+const STATIONS_KEY = "tide-stations-v1", STATIONS_TTL = 30 * 24 * 60 * 60 * 1000;
 let stationsPromise;
-const getStations = () => (stationsPromise ??= fetch(
-  "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions"
-).then((r) => r.json()).then((j) => j.stations).catch(() => { stationsPromise = null; return []; }));
+const getStations = () => (stationsPromise ??= loadStations().catch(() => { stationsPromise = null; return []; }));
+async function loadStations() {
+  const unpack = (list) => list.map(([id, name, lat, lon]) => ({ id, name, lat, lon }));
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(STATIONS_KEY)); } catch {}
+  if (saved?.list?.length && Date.now() - saved.at < STATIONS_TTL) return unpack(saved.list);
+  try {
+    const res = await fetch("https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions");
+    if (!res.ok) throw new Error(res.status);
+    const list = (await res.json()).stations.map((s) => [s.id, s.name, s.lat, s.lng]);
+    try { localStorage.setItem(STATIONS_KEY, JSON.stringify({ at: Date.now(), list })); } catch {}
+    return unpack(list);
+  } catch (err) {
+    if (saved?.list?.length) return unpack(saved.list); // an old list beats none
+    throw err;
+  }
+}
 
 async function loadTides({ lat, lon }, tz, id) {
   const list = $("tides"), link = $("tide-link");
@@ -244,7 +278,7 @@ async function loadTides({ lat, lon }, tz, id) {
   const none = (msg) => { if (id === seq) list.innerHTML = `<li class='muted'>${msg}</li>`; };
   try {
     const km = (s) => {
-      const x = ((s.lng ?? s.lon) - lon) * Math.cos((lat * Math.PI) / 180), y = s.lat - lat;
+      const x = (s.lon - lon) * Math.cos((lat * Math.PI) / 180), y = s.lat - lat;
       return Math.hypot(x, y) * 111;
     };
     const station = (await getStations()).reduce((best, s) => (!best || km(s) < km(best) ? s : best), null);
@@ -297,31 +331,36 @@ $("search").addEventListener("submit", async (e) => {
     if (!places.length) { results.innerHTML = "<li class='muted'>No matches</li>"; return; }
     results.innerHTML = "";
     places.forEach((p) => {
-      const li = document.createElement("li");
+      const li = document.createElement("li"), button = document.createElement("button");
       const region = [p.admin1, p.country].filter(Boolean).join(", ");
-      li.innerHTML = `${p.name} <small>${region}</small>`;
-      li.onclick = () => {
+      button.type = "button";
+      button.innerHTML = `${esc(p.name)} <small>${esc(region)}</small>`;
+      button.onclick = () => {
         results.hidden = true;
         $("query").value = "";
         loadWeather({ name: [p.name, p.admin1 || p.country].filter(Boolean).join(", "), lat: p.latitude, lon: p.longitude });
       };
-      results.appendChild(li);
+      li.append(button);
+      results.append(li);
     });
   } catch {
     results.innerHTML = "<li class='muted'>Search failed</li>";
   }
 });
 document.addEventListener("click", (e) => { if (!$("search").contains(e.target)) results.hidden = true; });
+$("search").addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !results.hidden) { results.hidden = true; $("query").focus(); }
+});
 
-// Theme switch: light / dark / system (follows OS setting)
+// Theme switch: light / dark / system (theme.js picks the matching palette)
 const themeButtons = document.querySelectorAll("[data-theme-option]");
 function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
+  applyTheme(theme);
   themeButtons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.themeOption === theme));
   try { localStorage.setItem("theme", theme); } catch {}
 }
 themeButtons.forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.themeOption)));
-setTheme(document.documentElement.dataset.theme);
+setTheme(themeChoice);
 
 loadWeather(DEFAULT);
 
